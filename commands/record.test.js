@@ -70,19 +70,6 @@ describe('record command', () => {
       content: 'Total medals must be below 1.00f.',
       flags: MessageFlags.Ephemeral,
     });
-
-    // >= 2 * highest current total medals
-    mockInteraction.reply.mockClear();
-    mockContext.db.getHighestMetrics.mockResolvedValueOnce({
-      highestKnightLevel: null,
-      highestTotalMedals: 10000, // 10.00a
-      highestSrMpm: null,
-    });
-    await recordCommand.execute(mockInteraction, [47, '20.00a', '1a'], mockContext);
-    expect(mockInteraction.reply).toHaveBeenCalledWith({
-      content: 'Total medals must be less than twice the highest recorded total medals (20.0a).',
-      flags: MessageFlags.Ephemeral,
-    });
   });
 
   test('validates SR mpm', async () => {
@@ -100,17 +87,38 @@ describe('record command', () => {
       content: 'SR mpm must be below 1.00d.',
       flags: MessageFlags.Ephemeral,
     });
+  });
 
-    // >= 2 * highest current SR mpm
-    mockInteraction.reply.mockClear();
+  test('allows total medals and SR mpm above 2x highest recorded values', async () => {
+    const mockEntry = {
+      id: 104,
+      userId: 'user_123',
+      knightLevel: 80,
+      totalMedals: '50.0b',
+      srMpm: '5.00a',
+      estimatedSrPercent: 1.92,
+      estimatedSrPercentDouble: 3.84,
+      createdAt: new Date('2026-08-02T07:14:00Z'),
+      rebirthMedalBonus: null,
+      baseSrMpm: null,
+      baseEstimatedSrPercent: null,
+      baseEstimatedSrPercentDouble: null,
+    };
+
     mockContext.db.getHighestMetrics.mockResolvedValueOnce({
-      highestKnightLevel: null,
-      highestTotalMedals: null,
-      highestSrMpm: 10000, // 10.00a
+      highestKnightLevel: 75,
+      highestTotalMedals: 1e6, // 1.00b (50x below 50.0b)
+      highestSrMpm: 1e3, // 1.00a (5x below 5.00a)
     });
-    await recordCommand.execute(mockInteraction, [47, '100a', '20.00a'], mockContext);
+    mockContext.db.getLatestEntry.mockResolvedValue(null);
+    mockContext.db.insertProgress.mockResolvedValue(mockEntry);
+    mockContext.db.getNearbyEntries.mockResolvedValue([]);
+
+    await recordCommand.execute(mockInteraction, [80, '50.0b', '5.00a'], mockContext);
+
+    expect(mockContext.db.insertProgress).toHaveBeenCalled();
     expect(mockInteraction.reply).toHaveBeenCalledWith({
-      content: 'SR mpm must be less than twice the highest recorded SR mpm (20.0a).',
+      embeds: [expect.any(EmbedBuilder)],
       flags: MessageFlags.Ephemeral,
     });
   });

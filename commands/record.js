@@ -69,7 +69,7 @@ module.exports = {
     const maxSrEfficiencyPercent = process.env.MAX_SR_EFFICIENCY_PERCENT ? Number(process.env.MAX_SR_EFFICIENCY_PERCENT) : 95;
 
     const highestMetrics = await db.getHighestMetrics?.('sr');
-    const { highestKnightLevel, highestTotalMedals, highestSrMpm } = highestMetrics || {};
+    const { highestKnightLevel } = highestMetrics || {};
 
     if (!Number.isInteger(knightLevel) || knightLevel <= 0) {
       return interaction.reply({ content: 'Knight level must be a whole number greater than zero.', flags: MessageFlags.Ephemeral });
@@ -87,18 +87,12 @@ module.exports = {
     if (totalMedalsValue >= maxTotalMedalsLimit) {
       return interaction.reply({ content: `Total medals must be below ${compactifyNumber(maxTotalMedalsLimit)}.`, flags: MessageFlags.Ephemeral });
     }
-    if (highestTotalMedals !== null && highestTotalMedals !== undefined && totalMedalsValue >= 2 * highestTotalMedals) {
-      return interaction.reply({ content: `Total medals must be less than twice the highest recorded total medals (${compactifyNumber(2 * highestTotalMedals)}).`, flags: MessageFlags.Ephemeral });
-    }
 
     if (!Number.isFinite(srMpmValue) || srMpmValue <= 600) {
       return interaction.reply({ content: 'SR mpm must be greater than 600.', flags: MessageFlags.Ephemeral });
     }
     if (srMpmValue >= maxSrMpmLimit) {
       return interaction.reply({ content: `SR mpm must be below ${compactifyNumber(maxSrMpmLimit)}.`, flags: MessageFlags.Ephemeral });
-    }
-    if (highestSrMpm !== null && highestSrMpm !== undefined && srMpmValue >= 2 * highestSrMpm) {
-      return interaction.reply({ content: `SR mpm must be less than twice the highest recorded SR mpm (${compactifyNumber(2 * highestSrMpm)}).`, flags: MessageFlags.Ephemeral });
     }
 
     if (!!rebirthMedalBonus && (!Number.isFinite(rebirthMedalBonusValue) || rebirthMedalBonusValue <= 0 || rebirthMedalBonusValue >= maxMedalBuffPercent)) {
