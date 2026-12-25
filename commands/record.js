@@ -66,7 +66,7 @@ module.exports = {
     const maxTotalMedalsLimit = parseCompactNumber(process.env.MAX_TOTAL_MEDALS || '1.00f');
     const maxSrMpmLimit = parseCompactNumber(process.env.MAX_SR_MPM || '1.00d');
     const maxMedalBuffPercent = process.env.MAX_MEDAL_BUFF_PERCENT ? Number(process.env.MAX_MEDAL_BUFF_PERCENT) : 20000;
-    const maxSrEfficiencyPercent = process.env.MAX_SR_EFFICIENCY_PERCENT ? Number(process.env.MAX_SR_EFFICIENCY_PERCENT) : 95;
+    const maxSrEfficiencyPercent = process.env.MAX_SR_EFFICIENCY_PERCENT ? Number(process.env.MAX_SR_EFFICIENCY_PERCENT) : 100;
 
     const highestMetrics = await db.getHighestMetrics?.('sr');
     const { highestKnightLevel } = highestMetrics || {};
