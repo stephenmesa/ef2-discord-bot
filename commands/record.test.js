@@ -291,7 +291,7 @@ describe('record command', () => {
     // < 80
     await recordCommand.execute(mockInteraction, [47, '10a', '1a', undefined, '79'], mockContext);
     expect(mockInteraction.reply).toHaveBeenCalledWith({
-      content: 'SR efficiency percent must be between 80 and 95, inclusive.',
+      content: 'SR efficiency percent must be between 80 and 100, inclusive.',
       flags: MessageFlags.Ephemeral,
     });
 
@@ -299,7 +299,7 @@ describe('record command', () => {
     mockInteraction.reply.mockClear();
     await recordCommand.execute(mockInteraction, [47, '10a', '1a', undefined, '0'], mockContext);
     expect(mockInteraction.reply).toHaveBeenCalledWith({
-      content: 'SR efficiency percent must be between 80 and 95, inclusive.',
+      content: 'SR efficiency percent must be between 80 and 100, inclusive.',
       flags: MessageFlags.Ephemeral,
     });
 
@@ -307,15 +307,15 @@ describe('record command', () => {
     mockInteraction.reply.mockClear();
     await recordCommand.execute(mockInteraction, [47, '10a', '1a', undefined, '-10'], mockContext);
     expect(mockInteraction.reply).toHaveBeenCalledWith({
-      content: 'SR efficiency percent must be between 80 and 95, inclusive.',
+      content: 'SR efficiency percent must be between 80 and 100, inclusive.',
       flags: MessageFlags.Ephemeral,
     });
 
-    // > 95
+    // > 100
     mockInteraction.reply.mockClear();
-    await recordCommand.execute(mockInteraction, [47, '10a', '1a', undefined, '96'], mockContext);
+    await recordCommand.execute(mockInteraction, [47, '10a', '1a', undefined, '101'], mockContext);
     expect(mockInteraction.reply).toHaveBeenCalledWith({
-      content: 'SR efficiency percent must be between 80 and 95, inclusive.',
+      content: 'SR efficiency percent must be between 80 and 100, inclusive.',
       flags: MessageFlags.Ephemeral,
     });
 
@@ -323,22 +323,22 @@ describe('record command', () => {
     mockInteraction.reply.mockClear();
     await recordCommand.execute(mockInteraction, [47, '10a', '1a', undefined, 'invalid'], mockContext);
     expect(mockInteraction.reply).toHaveBeenCalledWith({
-      content: 'SR efficiency percent must be between 80 and 95, inclusive.',
+      content: 'SR efficiency percent must be between 80 and 100, inclusive.',
       flags: MessageFlags.Ephemeral,
     });
   });
 
   test('records entry with custom sr_efficiency_percent and calculates medals gained', async () => {
-    // 95% efficiency (inclusive upper bound): 1.00a * 240 * 0.95 = 228a medals gained; 228a / 10.0b = 2.28%
+    // 100% efficiency (inclusive upper bound): 1.00a * 240 * 1.00 = 240a medals gained; 240a / 10.0b = 2.40%
     const mockEntry = {
       id: 102,
       userId: 'user_123',
       knightLevel: 47,
       totalMedals: '10.0b',
       srMpm: '1.00a',
-      srEfficiency: 95,
-      estimatedSrPercent: 2.28,
-      estimatedSrPercentDouble: 4.56,
+      srEfficiency: 100,
+      estimatedSrPercent: 2.4,
+      estimatedSrPercentDouble: 4.8,
       createdAt: new Date('2026-08-02T07:14:00Z'),
       rebirthMedalBonus: null,
       baseSrMpm: null,
@@ -350,20 +350,20 @@ describe('record command', () => {
     mockContext.db.insertProgress.mockResolvedValue(mockEntry);
     mockContext.db.getNearbyEntries.mockResolvedValue([]);
 
-    await recordCommand.execute(mockInteraction, [47, '10.0b', '1.00a', undefined, '95'], mockContext);
+    await recordCommand.execute(mockInteraction, [47, '10.0b', '1.00a', undefined, '100'], mockContext);
 
     expect(mockContext.db.insertProgress).toHaveBeenCalledWith(expect.objectContaining({
-      srEfficiency: 95,
-      estimatedSrPct: expect.closeTo(2.28, 5),
-      estimatedDoubleSrPct: expect.closeTo(4.56, 5),
+      srEfficiency: 100,
+      estimatedSrPct: expect.closeTo(2.4, 5),
+      estimatedDoubleSrPct: expect.closeTo(4.8, 5),
     }));
 
     const embed = mockInteraction.reply.mock.calls[0][0].embeds[0];
     const srPctField = embed.data.fields.find(f => f.name === '📈 SR %');
-    expect(srPctField.value).toContain('228a medals gained');
+    expect(srPctField.value).toContain('240a medals gained');
     const effField = embed.data.fields.find(f => f.name === '⚙️ SR Efficiency');
     expect(effField).toBeDefined();
-    expect(effField.value).toBe('**95%**');
+    expect(effField.value).toBe('**100%**');
   });
 
   test('handles optional trailing percent sign on sr_efficiency_percent', async () => {
